@@ -831,6 +831,12 @@ The human tests only on the deployed product, never locally. So an Opus worker f
      test that needs a brand-new user (sign-up, first run, a first project created and deleted): a fresh
      email-code test account. A feature flagged to another account only is switched on for savenjudes first (ask
      the dispatcher), never tested on the other account instead.
+   - **A live test that creates or imports skills over the Unilytics MCP uses a live-check key**, never a key made
+     in the app and never the connector: `python -m mcp_server.ops.audit_key --uri-file ~/.claude/secrets.env create
+     --email savenjudes@gmail.com --name TEST-UNI-123 --out ~/.unilytics/uni-123.key --allow-unlimited --apply`,
+     then `revoke --key-file ~/.unilytics/uni-123.key` when done. The skills it makes are test data, so no skill agent
+     reads them or puts a suggestion about them in the founder's Agent Inbox (UNI-1652; 2026-11-04 the Librarian
+     filed on three TEST skills a session made by hand). Edits of real skills are still real writes.
    - Check every Acceptance item, not only the TEST PROMPT steps. An item written for a screen that has since been
      redesigned is checked in its new form, and the TEST RESULT says how it differs (UNI-94).
    - **Test cases first, as Gherkin scenarios** (`Given … When … Then …`, the Cucumber format and the most
