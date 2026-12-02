@@ -263,7 +263,8 @@ relaunch workers yourself; **never hand the founder a launch command** ("why are
   Run these yourself instead of handing the founder a paste. Workers do too. Anything new and risky still goes
   to the founder as one paste. Never edit the permission settings yourself; the founder applies changes.
 - **Tools** (`tools/dispatch/`, linked into `~/.local/bin`; README there):
-  - `ul-limits` (`--json`): both accounts' 5-hour and weekly usage, from the status line;
+  - `ul-limits` (`--json`): every account's 5-hour and weekly usage, from the status line, and each Claude
+    login's end date (flagged within 72 h: the founder renews with `claude-<acct>`, then `/login`; UNI-1694);
   - `ul-launch UNI-123 <repo> [univ|ul|univ-api]`: starts `/work-on` as a background session (`--bg --name
     UNI-123 -w uni-123`, Opus 5.5). It refuses at 5h ≥ 70%, week ≥ 100% (`UL_WEEK_CAP` lowers it; founder
     2026-11-07: "run past the 80% weekly guard, up to 100% of each account") or 4 running on the account. When
@@ -275,7 +276,8 @@ relaunch workers yourself; **never hand the founder a launch command** ("why are
   - `claude agents --json` (run with `env -u CLAUDE_CONFIG_DIR` to see univ's background sessions),
     `claude logs <id>`, `claude respawn <id>`;
   - `ul-watch` (`--ul` / `--sj` for the other accounts, one per account you launch on): the state-change stream
-    for `Monitor`, with `waiting:<why>` on a blocked worker and `ask:` / `ask-unanswered:` lines (UNI-672);
+    for `Monitor`, with `waiting:<why>` on a blocked worker and `ask:` / `ask-unanswered:` lines (UNI-672), and
+    `auth-expired:<account> …` when a session stopped because that account's login ran out (UNI-1694);
   - `ul-answer list|show|allow|deny|answer|pass`: answering a worker's ask (tick step 1b);
   - `ul-slack handoff|ask|post|reply|react|read` and `ul-slack-watch`: the agents channel (below);
   - `~/.ul-dispatch/events.jsonl` (StopFailure / SessionEnd / Notification lines) and `launches.log`.
@@ -305,6 +307,12 @@ relaunch workers yourself; **never hand the founder a launch command** ("why are
        merge?" myself after the auto-mode check refused the worker's merge as a production deploy, then tried to
        relaunch it to merge; the check refused that too, as undermining oversight). Leave it the founder's ask, and
        never relaunch or message a worker to retry it.
+     - **A red check that isn't the PR's own is fixed first, never merged over** (2026-12-01: UNI-1693 asked "merge
+       #459 with a main-wide npm audit failure?"; I answered "merge" and relaunched the worker with that instruction
+       in the same batch. The check refused the comment, the relaunch had already started, and I had to stop it).
+       Answer "hold", fix the red check in its own issue (UNI-1700 did it in 30 min), then let the PR merge through
+       the normal gate. Post any decision that overrides a check on its own, and relaunch the worker only after it
+       was accepted.
      An ask nobody answered (`ask-unanswered:` from `ul-watch`, or `ul-answer list --all`: `answered` by
      `timeout`, `killed` or `orphaned`) was denied with "post a QUESTION + CHECKPOINT": check the worker did,
      and post it yourself if it didn't. Never answer an ask in a worker's tab, and never tell the founder to.
