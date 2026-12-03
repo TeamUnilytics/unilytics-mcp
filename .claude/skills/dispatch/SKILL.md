@@ -166,6 +166,12 @@ relaunch workers yourself; **never hand the founder a launch command** ("why are
   `SessionEnd` lines. For each issue In Progress whose latest comment is a WORKLOG or Started from the last 24 h,
   with its worktree still on disk and no live session under its name, relaunch it from its worktree with a RESUME
   prompt (tick step 2, "Relaunching a stopped worker"). UNI-1176 automates this at login.
+- **A dispatcher that went quiet is found at session start, not the next morning** (2026-12-02: the univ dispatcher
+  went idle at 09:42 ET with no heartbeat; nothing ran for 15 h and its end of day never happened). List every
+  account's sessions (`claude agents --json`, with `env -u CLAUDE_CONFIG_DIR` for univ). For another session named
+  `dispatch`, read the end of its `claude logs`. If it has been idle, you are the dispatcher: write its missing Diary
+  entry from state.md and Linear, and say so in the first update. Don't act through it. If `claude stop` on it is
+  refused, leave it idle and note that in state.md.
 - **Check you're on univ.** The Claude in Chrome extension is signed in on univ, so a dispatcher running on another
   account has no browser. On 2026-11-13 the evening dispatcher ran on sj, and the walkthrough and three live tests
   had to wait for the morning. At start, `echo $CLAUDE_CONFIG_DIR` (sj = `~/.claude-savenjudes`) and call
@@ -936,6 +942,9 @@ Verify evidence.
 - If the review found a local mistake a guardrail could have blocked, propose the exact
   `~/.claude/hooks/runner-guard.py` change in your report for the human to approve. Never edit it unasked.
 Merge at most one PR per repo at a time, and wait for its deploy before the next.
+**Read a PR's full title and body before any merge** (2026-12-02: #786 was merged without reading its title's "DO NOT
+MERGE without the admin apply"; harmless that time). When it names a pairing (a paste, an apply, another PR), the
+merge waits for it, or the ask you post says which step closes it.
 
 ## 4. Fold in learnings (end of day: the founder says "winding up", or when asked)
 
@@ -966,6 +975,8 @@ in only what they left in the handoff.
   another repo or in Linear. The shared skills (`dispatch`, `work-on`, `consult-the-council` with its
   `council.mjs`) must be the same blob in all 6 repos: after merging a change to any of them, run `tools/dispatch/sync-shared --source-sha <merged dev sha>` (one PR per repo;
   it refuses a repo whose copy diverged on purpose), and `tools/dispatch/sync-shared --check` in the Friday audit.
+  After updating a sync PR's branch, let the push start a new run: re-running an old `pull_request` run tests the
+  OLD merge commit (2026-12-02, unilytics-mcp #67).
 - Worktrees that can be deleted: run `git worktree list` here, and `ls ~/dev/<repo>/.claude/worktrees` for
   the other repos. A worktree can go once its issue is Done (PR merged); keep it while the issue is In
   Progress or In Review.
