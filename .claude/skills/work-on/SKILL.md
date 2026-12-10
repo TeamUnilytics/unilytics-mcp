@@ -269,7 +269,7 @@ Parallel workers share this Mac and the human's main checkouts hold uncommitted 
   are `WORK=$(mktemp -d)` and an `EXIT` trap that removes it (`git worktree remove --force "$WORK/src"`, then
   `rm -rf "$WORK"`). Every checkout (`git worktree add --detach "$WORK/src" origin/<deploy>`, a fresh copy of the
   deploy branch, never a worker's worktree), `cd`, `npm ci` and `npx` happens inside it. Never use a fixed path: a worker's worktree, `/tmp/<issue>-base` or a folder an earlier step made.
-  Another script, a later step or `claude rm` can delete it. 2026-11-11: UNI-985's `pause-dup-axway` paste failed
+  Another script, a later step or `claude rm` can delete it. 2026-11-11: UNI-985's `pause-dup-nexra` paste failed
   when `npx` hit ENOENT, because its working folder, a fixed worktree path, had already been removed.
 - Don't re-run a slow full test suite to read a different slice of its output. Save it once
   (`--json --outputFile=…` or `> log`) and read the file.
