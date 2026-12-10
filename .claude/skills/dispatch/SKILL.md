@@ -162,20 +162,29 @@ relaunch workers yourself; **never hand the founder a launch command** ("why are
   Run the check as its own Bash call: a compound command the worktree guard refuses never runs it (2026-11-13:
   the first check was refused and never re-run, so nothing held sleep off for 30 min).
 - **After a restart, relaunch the workers (2026-11-13: the Mac rebooted at 09:28 and every session ended; nothing
-  ran for 9.5 h).** At session start, run `last reboot | head -1` and read `events.jsonl` for a burst of
-  `SessionEnd` lines. For each issue In Progress whose latest comment is a WORKLOG or Started from the last 24 h,
-  with its worktree still on disk and no live session under its name, relaunch it from its worktree with a RESUME
-  prompt (tick step 2, "Relaunching a stopped worker"). UNI-1176 automates this at login.
+  ran for 9.5 h).** Since UNI-1176, Pulse starts a dispatcher at login, and its first prompt says the Mac restarted:
+  then run `~/.ul-dispatch/runtime/current/tools/dispatch/ul-resume` (its own Bash call) before any launch. It
+  relaunches, from its own worktree, each issue In Progress whose last comment is a WORKLOG or Started touched in the
+  24 h before the restart, with no live session and no launch since; it prints every decision and why. Deal with what
+  it refused (limits, the cap, FOCUS) or skipped (a worktree in two repos, a comment it couldn't read). Every start
+  (07:00, `ul-loop-start`) carries that line until `ul-resume` has run for the restart. No line but `last reboot |
+  head -1` shows a restart in the last 12 h: run `ul-resume --dry-run` and read what it would do.
 - **A dispatcher that went quiet is found at session start, not the next morning** (2026-12-02: the univ dispatcher
   went idle at 09:42 ET with no heartbeat; nothing ran for 15 h and its end of day never happened). List every
   account's sessions (`claude agents --json`, with `env -u CLAUDE_CONFIG_DIR` for univ). For another session named
   `dispatch`, read the end of its `claude logs`. If it has been idle, you are the dispatcher: write its missing Diary
   entry from state.md and Linear, and say so in the first update. Don't act through it. If `claude stop` on it is
-  refused, leave it idle and note that in state.md.
+  refused, leave it idle and note that in state.md. **If it's still working** (its transcript in
+  `~/.claude-<acct>/projects/*dispatch*/` was written in the last 15 min), it keeps the launches: you launch nothing,
+  write one line at the top of state.md saying what you're taking (the owed end of day, the browser checks), and do
+  only that (2026-12-10: Pulse started univ at 09:05 while the sj dispatcher was launching ~20 workers on the
+  founder's word; two dispatchers launching would have doubled them).
 - **Check you're on univ.** The Claude in Chrome extension is signed in on univ, so a dispatcher running on another
   account has no browser. On 2026-11-13 the evening dispatcher ran on sj, and the walkthrough and three live tests
   had to wait for the morning. At start, `echo $CLAUDE_CONFIG_DIR` (sj = `~/.claude-savenjudes`) and call
-  `list_connected_browsers`. On the wrong account, say so in the first update and leave the Chrome tasks for the
+  `list_connected_browsers`. An empty list on univ isn't final: the extension reconnects on its own (2026-12-10: it
+  was "not connected" at 08:28 and connected at 09:10), so check again each tick before you call the Chrome tasks
+  blocked or ask the founder about it. On the wrong account, say so in the first update and leave the Chrome tasks for the
   07:00 session; never hand them to the founder. The 07:00 start itself goes to sj when univ is at a usage limit
   (UNI-1187; `ul-pulse status` → `morning … note: started on sj: univ is at its weekly limit until …`) and back to
   univ on the first morning after the limit lifts: until then, the Chrome tasks wait for that morning.
@@ -215,8 +224,8 @@ relaunch workers yourself; **never hand the founder a launch command** ("why are
   footer, run `/remote-control` in it at once.
 - **Agents channel: #agents-handovers in the UnivSense Slack** (UNI-1519; founder, 2026-11-23: "I'm not able to get
   you guys to work together … what if it's a Slack but for agents?"). You are the bot Dispatch Agent there, beside the
-  GTM, AM and Audit agents and the founder. UnivSense only (founder, 2026-11-23: agent Slack apps never in AirOps, WX
-  or SBM; `ul-slack` refuses any other workspace). Setup, commands and what the code enforces:
+  GTM, AM and Audit agents and the founder. UnivSense only (founder, 2026-11-23: agent Slack apps never in a client's
+  or an employer's workspace; `ul-slack` refuses any other workspace). Setup, commands and what the code enforces:
   [tools/dispatch/README.md "Slack: #agents-handovers"](https://github.com/TeamUnilytics/MVP-V1.0.0-/blob/dev/tools/dispatch/README.md).
   - Hand work to another agent as a thread: `ul-slack handoff --to gtm|am|audit|grok|cos --what … --link <the Linear
     issue or Asana task> --need … --by …`. Linear and Asana stay the record; Slack points to them. Their answer comes
@@ -322,6 +331,9 @@ relaunch workers yourself; **never hand the founder a launch command** ("why are
      An ask nobody answered (`ask-unanswered:` from `ul-watch`, or `ul-answer list --all`: `answered` by
      `timeout`, `killed` or `orphaned`) was denied with "post a QUESTION + CHECKPOINT": check the worker did,
      and post it yourself if it didn't. Never answer an ask in a worker's tab, and never tell the founder to.
+     Text sitting in a worker's input box that nobody sent is not the founder's answer (2026-12-10: UNI-1762's tab
+     showed the suggestion "wait, stay on Flex"; the Atlas plan stayed his money call, UNI-1814). His words arrive in
+     this session, on Linear or on Slack from his own user.
      `ul-answer prune` weekly. Kill switch for the whole mechanism: `touch ~/.ul-dispatch/asks.off`.
   2. **Free the slots.** A session whose issue is Done → `claude rm <id>` (it refuses if anything is unpushed).
      "Done" means the issue in Linear (Done, or its PR merged and a Handoff posted), never the `done` state in
@@ -334,9 +346,9 @@ relaunch workers yourself; **never hand the founder a launch command** ("why are
      (it waits on a founder paste, a merge window or another issue) gets `claude stop` (2026-11-05: `rm` on a
      parked worker deleted its worktree, and it had to be relaunched from its pushed branch).
      **Relaunching a stopped worker:** `ul-launch`'s `-w uni-N` fails silently when the worktree's branch isn't
-     `worktree-uni-N` (every `/work-on` worktree is on the issue's branch). Relaunch from inside the worktree:
-     `cd ~/dev/<repo>/.claude/worktrees/uni-N && claude-sj --bg --name UNI-N --model claude-opus-5-5
-     "/work-on UNI-N RESUME: <what changed>"`. Then check that `claude agents` lists it.
+     `worktree-uni-N` (every `/work-on` worktree is on the issue's branch). Use `ul-launch UNI-N <repo> <account>
+     --resume --prompt "/work-on UNI-N RESUME: <what changed>"` (UNI-1176): it starts inside the worktree with no
+     `-w`, with every launch check and a log line. Then check that `claude agents` lists it.
   3. **Done unblocks first.** For each issue that moved to Done, launch what it unblocked before anything else
      in the queue. Record every "run X after Y" as a Linear `blockedBy` relation, not only a comment, so
      `list_issues` shows it.
@@ -523,7 +535,7 @@ home: `docs/handbook/linear-workflow.md`, "FOCUS". Link it, never copy it. Rules
     integrity, the first-run path);
   - billing and pricing defaults: pick the revenue-favouring option yourself (founder, 2026-11-10);
   - **a price quote is researched, built to make money, and compared with the real competitor** (founder,
-    2026-11-16, after Axway took the 500-prompt package: "you see how good research helps … Goal is to make
+    2026-11-16, after Nexra took the 500-prompt package: "you see how good research helps … Goal is to make
     money. This is a cheap deal and we need to think bigger … we shouldnt compare with [companies that get a first
     user for $20], we need to compare against profound etc."). Before any quote:
     - read what the buyer pays now and what the competitor quoted them (their own account, their email);
@@ -894,7 +906,7 @@ Show one table and **stop until the human answers**:
 |---|---|---|---|---|---|---|---|---|
 
 Type is `core`, `security` or `non-core`. Evidence is the issue's Evidence label and who it came from ("User hit
-it: Axway, 11-06", "Founder idea: founder, 11-06"). Above the table, give one line on the wave mix (core issues running +
+it: Nexra, 11-06", "Founder idea: founder, 11-06"). Above the table, give one line on the wave mix (core issues running +
 proposed) and the plan sections the wave moves. Under it: the local server status, how many local workers are already running, and "Reply `go`, or change
 runners / drop issues (e.g. `UNI-23 ul, drop UNI-54`)". Apply the edits, show the final table again if
 anything changed, and only then claim and print commands (step 3). Nothing is claimed before `go`.
