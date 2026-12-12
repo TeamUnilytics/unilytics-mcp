@@ -103,6 +103,8 @@ npm run test:docs       # every tool this README and the manifest name is still 
 
 Only the packages allowed in `scripts/build-mcpb.mjs` may enter the bundle. The build stops if a dependency update brings in another one.
 
+Changes reach `main` only through a pull request, and it can merge once the three `test` jobs (Ubuntu, macOS and Windows) pass. Direct pushes, force-pushes and deleting `main` are blocked.
+
 ## Links
 
 - [Unilytics](https://unilytics.ai)
