@@ -238,7 +238,9 @@ around to answer. So:
 Parallel workers share this Mac and the human's main checkouts hold uncommitted work.
 - The worktree guard refuses a command whose text names `github` together with a redirect or a loop (e.g.
   `gh api …/contents/… > file`, a `for` loop over `gh` calls) and `python3 - <<EOF` edits. Write the command to a
-  script in the job's tmp folder and run that (UNI-1653, UNI-1643, 2026-11-27).
+  script in the job's tmp folder and run that (UNI-1653, UNI-1643, 2026-11-27). It also refuses any command with
+  the word `bind` in it ("runs a string through bind"), e.g. `python -m mcp_server.ops.harness_agents … bind …`:
+  run it from a script the same way (UNI-1843).
 - Run every command inside **your** worktree. Never `cd` into `~/dev/<repo>` (the main checkout) or another
   worktree.
 - Never `git stash` (the stash is shared across worktrees) and never `git checkout` another branch here.
@@ -719,8 +721,9 @@ The human tests only on the deployed product, never locally. So an Opus worker f
      `collMod` replaces the whole validator: an apply from a stale branch removed another session's fields and
      500'd every proposal create (UNI-527). The scripts refuse a stale branch or a narrowing (exit 2). Don't work
      around it: merge `origin/dev`; a real contract is a reviewed `NARROWINGS` entry applied from dev itself.
-   - **ul-langgraph `skill-lab-gate` is green** (UNI-173). GitHub Free can't make it required, so this rule is what
-     enforces it. Red means the PR changes a Skill Lab agent's inputs without a gate record for exactly this change:
+   - **ul-langgraph `skill-lab-gate` is green** (UNI-173). Since 2026-12-12 it is a required check on `dev` too
+     (UNI-1380), so GitHub refuses the merge as well; this rule stays. Red means the PR changes a Skill Lab agent's
+     inputs without a gate record for exactly this change:
      run `skill_lab/.venv/bin/python -m skill_lab.evals.eval_agent run --agent <name> --experiment <name>` and commit
      `skill_lab/gates/<name>.json` (paid, capped; skill-lab.md "The eval gate"). **Only on the Skill Lab's own key**
      (founder memoir, Spend: "never let internal tooling drain production's credit"): before any gate, eval or Skill
