@@ -51,17 +51,19 @@ const to =
   : wanted === "patch" ? `${major}.${minor}.${patch + 1}`
   : SEMVER.test(wanted) ? wanted
   : fail(`"${wanted}" is not patch, minor, major or X.Y.Z`);
-if (to === from) fail(`already at ${from}`);
+const order = (v) => v.split(".").map(Number);
+const [a, b] = [order(to), order(from)];
+const higher = a[0] !== b[0] ? a[0] > b[0] : a[1] !== b[1] ? a[1] > b[1] : a[2] > b[2];
+if (!higher) fail(`${to} is not higher than ${from}; a version only goes up (releases are immutable)`);
 
-for (const f of VERSIONED) writeFileSync(join(ROOT, f), texts[f].replace(VERSION_LINE, `$1${to}$3`));
-
+// Everything is checked before anything is written, so a refusal leaves every file as it was.
 const oldLink = `releases/download/plugin-v${from}/unilytics-plugin.zip`;
 const newLink = `releases/download/plugin-v${to}/unilytics-plugin.zip`;
-for (const doc of ZIP_LINK_DOCS) {
-  const text = readFileSync(join(ROOT, doc), "utf8");
-  if (!text.includes(oldLink)) fail(`${doc} has no link to ${oldLink}; the other files are already bumped, fix this one by hand`);
-  writeFileSync(join(ROOT, doc), text.replaceAll(oldLink, newLink));
-}
+const docs = Object.fromEntries(ZIP_LINK_DOCS.map((doc) => [doc, readFileSync(join(ROOT, doc), "utf8")]));
+for (const doc of ZIP_LINK_DOCS) if (!docs[doc].includes(oldLink)) fail(`${doc} has no link to ${oldLink}; nothing was changed`);
+
+for (const f of VERSIONED) writeFileSync(join(ROOT, f), texts[f].replace(VERSION_LINE, `$1${to}$3`));
+for (const doc of ZIP_LINK_DOCS) writeFileSync(join(ROOT, doc), docs[doc].replaceAll(oldLink, newLink));
 
 execFileSync(process.execPath, [join(HERE, "check-plugin-manifests.mjs"), "--root", ROOT], { stdio: "inherit" });
 console.log(`bump-plugin: ${from} → ${to} in ${VERSIONED.length} manifests and ${ZIP_LINK_DOCS.length} docs`);

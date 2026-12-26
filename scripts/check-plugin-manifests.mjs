@@ -122,6 +122,12 @@ for (const field of ["name", "version", "author", "homepage", "repository", "lic
   same(claudeFile, field, claude[field], source[field]);
 }
 same(claudeFile, "description", claude.description, description.replace(AI_WORDS, CLAUDE_WORDS));
+// Claude's link and display fields carry the same values as OpenAI's interface block, under Claude's own names.
+if (ui) {
+  const pairs = { displayName: "displayName", supportUrl: "supportURL", privacyPolicyUrl: "privacyPolicyURL", termsOfServiceUrl: "termsOfServiceURL" };
+  for (const [claudeField, uiField] of Object.entries(pairs)) same(claudeFile, claudeField, claude[claudeField], ui[uiField]);
+  same(claudeFile, "icon", claude.icon, ui.logo);
+}
 
 // --- Cursor's own format: its author has a name only ---
 const cursorFile = `${PLUGIN_DIR}/.cursor-plugin/plugin.json`;
@@ -168,7 +174,10 @@ const jsonFiles = (dir) =>
     if (statSync(join(ROOT, path)).isDirectory()) return jsonFiles(path);
     return name.endsWith(".json") ? [path] : [];
   });
-const SECRET = /ulk_(live|test)_|authorization|bearer|api[_-]?key|x-api-key|"headers"|client_?secret|"token"/i;
+// Values and field names that only a key or token would bring. Not "authorizationUrl" or "tokenUrl": OpenAI's OAuth
+// block for a public submission uses those, and they are endpoints, not secrets.
+const SECRET =
+  /ulk_(live|test)_|"headers"|"(x-)?api[_-]?key"|"authorization"|client_?secret|"(access|refresh|id)_?token"|"password"|bearer\s+[\w.~+/=-]{8,}|\bsk-[\w-]{16,}|\bgh[pousr]_\w{20,}|-----BEGIN/i;
 for (const file of [...jsonFiles(PLUGIN_DIR), claudeMarket, codexMarket, cursorMarket]) {
   if (!existsSync(join(ROOT, file))) continue;
   const text = readFileSync(join(ROOT, file), "utf8");

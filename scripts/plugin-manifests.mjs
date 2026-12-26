@@ -22,9 +22,10 @@ export const VERSIONED = [
 // The Claude zip's download links name the version too (build-plugin.mjs --check fails until they agree).
 export const ZIP_LINK_DOCS = ["README.md", "docs/user/claude-plugin.md"];
 
-// Other AIs' files in the plugin folder. They are left out of the Claude zip, so what a Claude user installs is only
-// Claude's own files. Paths are relative to the plugin folder.
-export const NOT_FOR_CLAUDE = ["plugin.json", "mcp.json", "gemini-extension.json", ".cursor-plugin/plugin.json"];
+// What the Claude zip holds, relative to the plugin folder: a path equal to an entry, or under one ending in "/".
+// Anything else in the folder (the other AIs' manifests, a future assets/ folder) stays out until it is listed here.
+export const FOR_CLAUDE = [".claude-plugin/", ".mcp.json", "skills/"];
+export const isForClaude = (path) => FOR_CLAUDE.some((p) => (p.endsWith("/") ? path.startsWith(p) : path === p));
 
 // The shared text says "your AI"; Claude's manifest says "Claude" in its place.
 export const AI_WORDS = "your AI";
