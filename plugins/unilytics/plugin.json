@@ -1,0 +1,37 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "unilytics",
+  "version": "1.0.0",
+  "description": "Connects your AI to your Unilytics account: your saved skills, each client's Brand Context, Context records and Knowledge Base, and SEO, content and AEO research tools. You sign in with your Unilytics account; no key goes in a file.",
+  "author": {
+    "name": "Unilytics",
+    "url": "https://unilytics.ai"
+  },
+  "homepage": "https://unilytics.ai/docs/connect/",
+  "repository": "https://github.com/TeamUnilytics/unilytics-mcp",
+  "license": "MIT",
+  "keywords": ["seo", "aeo", "content", "marketing", "skills", "mcp"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Unilytics",
+        "shortDescription": "Your skills and client context",
+        "longDescription": "Unilytics holds your saved skills (your own step-by-step methods for SEO, content and AEO work), each client's Brand Context, Context records and Knowledge Base, and the research tools those skills use: keyword research, search results, on-page and page speed checks, site crawls, and how AI answers mention and cite a brand.\n\nThe plugin brings the Unilytics connector and a \"Use Unilytics\" skill that starts each task from your saved skills and your client's context. You sign in with your Unilytics account. New facts about a client are saved only as drafts, which you publish in the Unilytics app.",
+        "developerName": "Unilytics",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://unilytics.ai",
+        "supportURL": "https://github.com/TeamUnilytics/unilytics-mcp/issues",
+        "privacyPolicyURL": "https://unilytics.ai/privacy-policy/",
+        "termsOfServiceURL": "https://unilytics.ai/terms/",
+        "defaultPrompt": [
+          "List my Unilytics projects.",
+          "Write a content brief for my client with my saved skill.",
+          "How do AI answers mention my client's brand?"
+        ],
+        "composerIcon": "./.claude-plugin/icon.png",
+        "logo": "./.claude-plugin/icon.png"
+      }
+    }
+  }
+}

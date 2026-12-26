@@ -23,7 +23,21 @@ For a company Claude that blocks custom connectors but allows plugins. The plugi
 - **Claude (web and desktop):** Customize → Plugins → Add → Upload plugin, with **[unilytics-plugin.zip](https://github.com/TeamUnilytics/unilytics-mcp/releases/download/plugin-v1.0.0/unilytics-plugin.zip)**. Or add the marketplace `https://github.com/TeamUnilytics/unilytics-mcp`. Then open the plugin's **Connectors** tab and click **Connect**.
 - **Claude Code:** `/plugin marketplace add TeamUnilytics/unilytics-mcp`, then `/plugin install unilytics@unilytics`, then `/mcp` to sign in.
 
-Full guide: [Install the Unilytics plugin for Claude](https://github.com/TeamUnilytics/unilytics-mcp/blob/main/docs/user/claude-plugin.md). The plugin lives in `plugins/unilytics`, and the marketplace in `.claude-plugin/marketplace.json`. `npm run build:plugin` rebuilds the zip in `dist-plugin/` from the committed files. To release: bump `version` in `plugins/unilytics/.claude-plugin/plugin.json` and the two zip links (here and in the guide; the build fails until they agree), merge, then run `node scripts/release-plugin.mjs` on `main`. It publishes `plugin-v<version>`, never marked "latest", and checks that `releases/latest/download/unilytics.mcpb` still serves the Desktop extension. Marketplace installs pick up a change only when that `version` changes.
+Full guide: [Install the Unilytics plugin for Claude](https://github.com/TeamUnilytics/unilytics-mcp/blob/main/docs/user/claude-plugin.md). The plugin lives in `plugins/unilytics`, and the marketplace in `.claude-plugin/marketplace.json`. `npm run build:plugin` rebuilds the zip in `dist-plugin/` from the committed Claude files. To release: run `npm run bump:plugin -- patch` (or `minor`, `major`, `X.Y.Z`), which bumps the version in every AI's manifest and the two zip links (here and in the guide), merge, then run `node scripts/release-plugin.mjs` on `main`. It publishes `plugin-v<version>`, never marked "latest", and checks that `releases/latest/download/unilytics.mcpb` still serves the Desktop extension. Marketplace installs pick up a change only when that `version` changes.
+
+### The same plugin for Codex, Cursor and Gemini CLI (not tested yet)
+
+`plugins/unilytics` also carries a manifest for Codex, Cursor and Gemini CLI. Each was written from that AI's own docs on 2026-12-26. None has been installed in that AI yet, so this is not a supported way to connect. Use the npm bridge below, or your AI's own steps for adding a remote MCP server, until it is.
+
+| AI | Files | Format, from its docs |
+|---|---|---|
+| Codex | `plugins/unilytics/plugin.json` (display fields under `extensions.com.openai`), `plugins/unilytics/mcp.json`; marketplace `.agents/plugins/marketplace.json` | [Package your plugin](https://developers.openai.com/plugins/build/plugins) |
+| Cursor | `plugins/unilytics/plugin.json` and `mcp.json` (the open [Agent Plugins](https://agent-plugins.org) format), plus `plugins/unilytics/.cursor-plugin/plugin.json`; marketplace `.cursor-plugin/marketplace.json` | [Plugins reference](https://cursor.com/docs/plugins) (cursor.com now sends its docs to docs.grok.com) |
+| Gemini CLI | `plugins/unilytics/gemini-extension.json` | [Extension reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/extensions/reference.md) |
+
+Every one connects to `https://mcp.unilytics.ai/mcp`, and you sign in with your Unilytics account (OAuth). No key or header is in any file. Gemini CLI looks for its manifest at the root of a repository or release archive, so for now it can only install this from a local folder (`gemini extensions install <path to plugins/unilytics>`).
+
+`plugins/unilytics/plugin.json` is the one source for the fields every manifest shares (name, version, description, author, links, licence, keywords). `npm run test:plugins` (part of `npm test`) fails when another manifest differs from it, when it or `mcp.json` breaks the Agent Plugins 1.0.0 schema, or when any MCP config holds a key or another URL. The Claude zip leaves the other AIs' files out.
 
 ## Other MCP clients (npm)
 

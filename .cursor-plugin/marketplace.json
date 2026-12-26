@@ -1,0 +1,16 @@
+{
+  "name": "unilytics",
+  "owner": {
+    "name": "Unilytics"
+  },
+  "metadata": {
+    "description": "Unilytics: your saved skills, client context and Knowledge Base, and SEO, content and AEO research tools"
+  },
+  "plugins": [
+    {
+      "name": "unilytics",
+      "source": "./plugins/unilytics",
+      "description": "Connects your AI to your Unilytics account: your saved skills, each client's Brand Context, Context records and Knowledge Base, and SEO, content and AEO research tools. You sign in with your Unilytics account; no key goes in a file."
+    }
+  ]
+}

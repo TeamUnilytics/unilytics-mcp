@@ -1,0 +1,13 @@
+{
+  "name": "unilytics",
+  "version": "1.0.0",
+  "description": "Connects your AI to your Unilytics account: your saved skills, each client's Brand Context, Context records and Knowledge Base, and SEO, content and AEO research tools. You sign in with your Unilytics account; no key goes in a file.",
+  "author": {
+    "name": "Unilytics"
+  },
+  "homepage": "https://unilytics.ai/docs/connect/",
+  "repository": "https://github.com/TeamUnilytics/unilytics-mcp",
+  "license": "MIT",
+  "keywords": ["seo", "aeo", "content", "marketing", "skills", "mcp"],
+  "logo": ".claude-plugin/icon.png"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "unilytics",
+  "version": "1.0.0",
+  "description": "Connects your AI to your Unilytics account: your saved skills, each client's Brand Context, Context records and Knowledge Base, and SEO, content and AEO research tools. You sign in with your Unilytics account; no key goes in a file.",
+  "mcpServers": {
+    "unilytics": {
+      "httpUrl": "https://mcp.unilytics.ai/mcp"
+    }
+  }
+}
