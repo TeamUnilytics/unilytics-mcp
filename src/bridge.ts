@@ -129,6 +129,16 @@ function exitAfterFlush(code: number): void {
   else process.stdout.write("", exit);
 }
 
+/**
+ * Every request the bridge makes leaves redirects to the SDK: fetch itself follows none.
+ *
+ * SDK 1.32 follows a redirect only within the endpoint's origin. Older SDKs left redirects to fetch, which follows one
+ * to any host. It drops the key there, but sends the request body and returns that host's reply as Unilytics'. So the
+ * bridge does not depend on which SDK an install resolved: a redirect to another origin is an error.
+ */
+export const fetchWithoutFollowing = (url: string | URL, init?: RequestInit): Promise<Response> =>
+  fetch(url, { ...init, redirect: "manual" });
+
 export async function runBridge(options: { apiKey: string; serverUrl: URL }): Promise<void> {
   const stdio = new StdioServerTransport();
   const http = new StreamableHTTPClientTransport(options.serverUrl, {
@@ -138,6 +148,7 @@ export async function runBridge(options: { apiKey: string; serverUrl: URL }): Pr
         "User-Agent": `unilytics-mcp-bridge/${BRIDGE_VERSION}`,
       },
     },
+    fetch: fetchWithoutFollowing,
   });
 
   let shuttingDown = false;
