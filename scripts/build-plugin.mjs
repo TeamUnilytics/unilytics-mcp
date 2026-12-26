@@ -5,6 +5,7 @@
 // Standard library and git only. The zip holds the files git tracks under plugins/unilytics, read from HEAD, so an
 // untracked or edited file can't slip into a release, and line endings are git's (.gitattributes: -text). It is
 // deterministic (sorted entries, fixed timestamps, no extra fields): the same commit always gives the same bytes.
+// It holds only the paths in scripts/plugin-manifests.mjs FOR_CLAUDE; the other AIs' manifests stay out.
 //
 //   node scripts/build-plugin.mjs            build
 //   node scripts/build-plugin.mjs --check    build, then re-read the archive and check it, and check the doc links
@@ -16,6 +17,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
+import { isForClaude } from "./plugin-manifests.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PLUGIN = join(ROOT, "plugins", "unilytics");
@@ -50,6 +52,8 @@ function committedFiles() {
       if (type !== "blob" || mode === "120000") fail(`${path} is not a regular file; plugins must hold real files`);
       return { name: path.slice(prefix.length), object };
     })
+    // The same folder carries Codex, Cursor and Gemini manifests (UNI-2148); the Claude zip holds Claude's files only.
+    .filter(({ name }) => isForClaude(name))
     .sort((a, b) => (a.name < b.name ? -1 : 1))
     .map(({ name, object }) => {
       const data = git("cat-file", "blob", object);

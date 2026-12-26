@@ -1,0 +1,20 @@
+{
+  "name": "unilytics",
+  "interface": {
+    "displayName": "Unilytics"
+  },
+  "plugins": [
+    {
+      "name": "unilytics",
+      "source": {
+        "source": "local",
+        "path": "./plugins/unilytics"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

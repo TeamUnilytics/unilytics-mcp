@@ -12,9 +12,11 @@
   "scripts": {
     "build": "tsc && node -e \"const fs=require('fs');const f='dist/index.js';const c=fs.readFileSync(f,'utf8');if(!c.startsWith('#!')){fs.writeFileSync(f,'#!/usr/bin/env node\\n'+c)}\"",
     "prepare": "npm run build",
-    "test": "npm run build && node --test tests/bridge.test.mjs",
+    "test": "npm run build && node --test tests/bridge.test.mjs tests/plugin-manifests.test.mjs && node scripts/check-plugin-manifests.mjs",
     "build:mcpb": "node scripts/build-mcpb.mjs",
     "build:plugin": "node scripts/build-plugin.mjs --check",
+    "test:plugins": "node scripts/check-plugin-manifests.mjs",
+    "bump:plugin": "node scripts/bump-plugin.mjs",
     "test:mcpb": "node scripts/smoke-mcpb.mjs",
     "test:live": "node scripts/check-live-contract.mjs",
     "test:docs": "node scripts/check-docs-tools.mjs"
@@ -28,6 +30,7 @@
   "devDependencies": {
     "@anthropic-ai/mcpb": "^2.1.2",
     "@types/node": "^22.0.0",
+    "ajv": "^8.18.0",
     "esbuild": "^0.25.12",
     "typescript": "^5.5.0"
   },

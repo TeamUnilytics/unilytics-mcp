@@ -31,7 +31,11 @@ jobs:
         with:
           node-version: "24"
       - run: npm ci
+      # Also runs scripts/check-plugin-manifests.mjs: every AI's plugin manifest matches plugins/unilytics/plugin.json.
       - run: npm test
+      - name: The Claude plugin zip builds and checks out
+        if: matrix.os == 'ubuntu-latest'
+        run: npm run build:plugin
       - run: npm run build:mcpb
       - run: npm run test:mcpb
       - name: The live endpoint still keeps the contract installed bridges rely on

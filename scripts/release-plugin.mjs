@@ -1,6 +1,6 @@
 // Publishes the Claude plugin zip as GitHub release plugin-v<version> (UNI-1363). Run it from a clean checkout of main
-// at the commit to release, after bumping `version` in plugins/unilytics/.claude-plugin/plugin.json and the two doc
-// links (build-plugin.mjs --check fails until they agree):
+// at the commit to release, after bumping every manifest's `version` and the two doc links with
+// `node scripts/bump-plugin.mjs <patch|minor|major|X.Y.Z>` (build-plugin.mjs --check fails until they agree):
 //
 //   node scripts/release-plugin.mjs
 //
@@ -42,7 +42,7 @@ try {
 } catch {
   exists = false;
 }
-if (exists) fail(`${tag} is already published; bump the version in plugin.json and the doc links`);
+if (exists) fail(`${tag} is already published; bump it with node scripts/bump-plugin.mjs patch`);
 
 const latestBefore = run("gh", ["api", `repos/${REPO}/releases/latest`, "--jq", ".tag_name"]);
 run("gh", [
