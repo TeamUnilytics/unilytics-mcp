@@ -212,7 +212,49 @@ test("a redirect to another origin is refused, so the key never goes there", asy
     server.respond = (req, body, res) => res.writeHead(307, { Location: other.url }).end();
     const bridge = bridgeFor();
     bridge.send(request(1, "tools/list"));
-    assert.equal((await bridge.reply(1)).error.code, ERROR_TRANSPORT_FAILED);
+    const reply = await bridge.reply(1);
+    // Checked first: what the other origin received is the point, and a reply from it has no error to read.
+    const reached = other.requests.map((r) => ({ method: r.method, withKey: "authorization" in r.headers }));
+    assert.deepEqual(reached, [], `the other origin received: ${JSON.stringify(reached)}`);
+    assert.equal(reply.error?.code, ERROR_TRANSPORT_FAILED, `reply: ${JSON.stringify(reply)}`);
+  } finally {
+    other.http.closeAllConnections();
+    await other.close();
+  }
+});
+
+test("a redirect within the same origin is followed, with the key", async () => {
+  server.respond = (req, body, res) => {
+    if (req.url === "/mcp") return res.writeHead(307, { Location: "/mcp/moved" }).end();
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ jsonrpc: "2.0", id: body.id, result: { echoed: body.method } }));
+  };
+  const bridge = bridgeFor();
+  bridge.send(request(1, "tools/list"));
+  assert.deepEqual((await bridge.reply(1)).result, { echoed: "tools/list" });
+  const moved = server.requests.find((r) => r.url === "/mcp/moved");
+  assert.equal(moved?.headers.authorization, `Bearer ${TEST_KEY}`);
+});
+
+// The redirect tests rely on the SDK's same-origin rule (from 1.32). An older copy in node_modules fails them in a
+// way that looks like a Node or bridge bug, so this names the cause.
+test("the installed MCP SDK is the one the lockfile pins", () => {
+  const lock = JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8"));
+  const pinned = lock.packages["node_modules/@modelcontextprotocol/sdk"].version;
+  const sdk = new URL("../node_modules/@modelcontextprotocol/sdk/package.json", import.meta.url);
+  const installed = JSON.parse(readFileSync(sdk, "utf8")).version;
+  assert.equal(installed, pinned, `node_modules has SDK ${installed}, the lockfile ${pinned}: run npm ci`);
+});
+
+// The SDK refuses the redirect above too, so this is what fails if the bridge's own guard goes.
+test("the bridge's fetch follows no redirect itself, whatever the caller asks", async () => {
+  const { fetchWithoutFollowing } = await import("../dist/bridge.js");
+  const other = await startServer();
+  try {
+    server.respond = (req, body, res) => res.writeHead(307, { Location: other.url }).end();
+    const response = await fetchWithoutFollowing(server.url, { method: "POST", body: "{}", redirect: "follow" });
+    await response.body?.cancel();
+    assert.equal(response.status, 307);
     assert.equal(other.requests.length, 0);
   } finally {
     other.http.closeAllConnections();
